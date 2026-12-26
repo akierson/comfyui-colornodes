@@ -48,7 +48,6 @@ export const ColorWidgets = {
         const widgets = node.widgets.filter((w) => w.type === 'COLOR')
 
         for (const w of widgets) {
-          // color picker
           const rect = [w.last_y, w.last_y + 32]
           if (pos[1] > rect[0] && pos[1] < rect[1]) {
             const picker = document.createElement('input')
@@ -110,8 +109,6 @@ const widgets = {
    * @param {import("./types/comfy").App} app
    */
   async beforeRegisterNodeDef(nodeType, nodeData, app) {
-    // const rinputs = nodeData.input?.required
-
     let has_custom = false
     if (nodeData.input && nodeData.input.required) {
       for (const i of Object.keys(nodeData.input.required)) {
@@ -124,7 +121,6 @@ const widgets = {
       }
     }
     if (has_custom) {
-      //- Add widgets on node creation
       const onNodeCreated = nodeType.prototype.onNodeCreated
       nodeType.prototype.onNodeCreated = function () {
         const r = onNodeCreated
@@ -134,13 +130,11 @@ const widgets = {
         this.setSize?.(this.computeSize())
 
         this.onRemoved = function () {
-          // When removing this node we need to remove the input from the DOM
           shared.cleanupNode(this)
         }
         return r
       }
 
-      //- Extra menus
       const origGetExtraMenuOptions = nodeType.prototype.getExtraMenuOptions
       nodeType.prototype.getExtraMenuOptions = function (_, options) {
         const r = origGetExtraMenuOptions
@@ -148,10 +142,8 @@ const widgets = {
           : undefined
         if (this.widgets) {
           let toInput = []
-          let toWidget = []
           for (const w of this.widgets) {
-            if (w.type === shared.CONVERTED_TYPE) {
-            } else if (newTypes.includes(w.type)) {
+            if (newTypes.includes(w.type)) {
               const config = nodeData?.input?.required[w.name] ||
                 nodeData?.input?.optional?.[w.name] || [w.type, w.options || {}]
 
@@ -163,10 +155,6 @@ const widgets = {
           }
           if (toInput.length) {
             options.push(...toInput, null)
-          }
-
-          if (toWidget.length) {
-            options.push(...toWidget, null)
           }
         }
 
