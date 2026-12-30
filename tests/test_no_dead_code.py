@@ -40,7 +40,10 @@ def _names_imported_from_shared(path):
 
 @pytest.fixture
 def color_nodes(monkeypatch):
-    monkeypatch.setitem(sys.modules, "torch", types.ModuleType("torch"))
+    pil = types.ModuleType("PIL")
+    pil.Image = pil.ImageOps = pil.ImageChops = types.SimpleNamespace(Image=object)
+    for name, stub in (("torch", types.ModuleType("torch")), ("numpy", types.ModuleType("numpy")), ("PIL", pil)):
+        monkeypatch.setitem(sys.modules, name, stub)
     spec = importlib.util.spec_from_file_location("color_nodes_under_test", ROOT / "color_nodes.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
