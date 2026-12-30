@@ -24,8 +24,6 @@ def hex_to_rgb(hex_color: str, bgr: bool = False):
     return tuple(int(hex_color[i : i + 2], 16) for i in (0, 2, 4))
 
 class ColorPicker:
-    """Color Primitive"""
-
     def __init__(self) -> None:
         pass
 
@@ -48,8 +46,6 @@ class ColorPicker:
 
 
 class HexToRGB:
-    """Hex to RGB"""
-
     def __init__(self) -> None:
         pass
 
@@ -57,7 +53,7 @@ class HexToRGB:
     def INPUT_TYPES(s):
         return {
             "required": {
-                "string": ("STRING",),
+                "hex_string": ("STRING",),
             },
         }
 
@@ -67,12 +63,10 @@ class HexToRGB:
 
     FUNCTION = "execute"
 
-    def execute(self, color):
-        return hex_to_rgb(color)
-    
-class ColorToRGB:
-    """Color to RGB"""
+    def execute(self, hex_string):
+        return hex_to_rgb(hex_string)
 
+class ColorToRGB:
     def __init__(self) -> None:
         pass
 
@@ -94,8 +88,6 @@ class ColorToRGB:
         return hex_to_rgb(color)
 
 class ColorToHex:
-    """Color To HEX"""
-
     def __init__(self) -> None:
         pass
 
@@ -117,8 +109,6 @@ class ColorToHex:
         return (color,)
 
 class InvertColor:
-    """Returns to inverse of a color"""
-
     def __init__(self) -> None:
         pass
 
@@ -141,7 +131,6 @@ class InvertColor:
         table = str.maketrans('0123456789abcdef', 'fedcba9876543210')
         return ('#' + color.lower().translate(table),)
     
-# IMAGE REMOVE COLOR
 # By WASasquatch (Discord: WAS#0263)
 #
 # Copyright 2023 Jordan Thompson (WASasquatch)
@@ -157,16 +146,13 @@ class InvertColor:
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-# Tensor to PIL
 def tensor2pil(image):
     return Image.fromarray(np.clip(255. * image.cpu().numpy().squeeze(), 0, 255).astype(np.uint8))
 
-# PIL to Tensor
 def pil2tensor(image):
     return torch.from_numpy(np.array(image).astype(np.float32) / 255.0).unsqueeze(0)
 
 class ImageReplaceColor:
-    """Replace Color in an Image"""
     def __init__(self):
         pass
 
@@ -190,34 +176,24 @@ class ImageReplaceColor:
         return (pil2tensor(self.apply_remove_color(tensor2pil(image), clip_threshold, hex_to_rgb(target_color), hex_to_rgb(replace_color))), )
 
     def apply_remove_color(self, image, threshold=10, color=(255, 255, 255), rep_color=(0, 0, 0)):
-        # Create a color image with the same size as the input image
         color_image = Image.new('RGB', image.size, color)
 
-        # Calculate the difference between the input image and the color image
         diff_image = ImageChops.difference(image, color_image)
 
-        # Convert the difference image to grayscale
         gray_image = diff_image.convert('L')
 
-        # Apply a threshold to the grayscale difference image
         mask_image = gray_image.point(lambda x: 255 if x > threshold else 0)
 
-        # Invert the mask image
         mask_image = ImageOps.invert(mask_image)
 
-        # Apply the mask to the original image
         result_image = Image.composite(
             Image.new('RGB', image.size, rep_color), image, mask_image)
 
         return result_image
 
-# TODO: 
-# color swatches
-# Color to mask
-# image select color
-
 NODE_CLASS_MAPPINGS = {
     "Color Picker": ColorPicker,
+    "Hex to RGB": HexToRGB,
     "Color to RGB": ColorToRGB,
     "Color to Hex": ColorToHex,
     "Image Replace Color": ImageReplaceColor,
