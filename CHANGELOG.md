@@ -4,6 +4,8 @@ All notable changes to this project are recorded here. Versions follow [semantic
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
 ### Added
 - Add a Hex to RGB node and remove dead code (remove-dead-code, d225d1b, 2026-12-30)
 
